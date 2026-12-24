@@ -16,18 +16,25 @@ export type SiteContent = {
 const en: SiteContent = {
   headline: 'AI Infra | Engineering Leader | Angel Investor',
   bioSlides: [
-    { title: 'Building Critical Systems, Growing Exceptional Teams', desc: "As a Senior Staff Engineer at DoorDash, I lead the architecture and evolution of the company's core storage platforms. From distributed databases to large-scale data infrastructure, my work powers the systems millions of customers rely on every day. Beyond technology, I focus on growing engineers and building high-performing teams." },
-    { title: '0 to 100', desc: "I've spent my career across both startups and hyperscale technology companies. At Klaviyo, I helped scale the core data platform by hundreds of times and witnessed the company's journey to IPO. I later led large-scale distributed systems initiatives at Meta and now drive infrastructure strategy at DoorDash." },
+    { title: 'Building Critical Systems, Growing Exceptional Teams', desc: "As a Principal Engineer at Moment, I'm rebuilding the infrastructure the world invests on. Before that, I led the architecture and evolution of DoorDash's core storage platforms, from distributed databases to large-scale data infrastructure that millions of customers rely on every day. Beyond technology, I focus on growing engineers and building high-performing teams." },
+    { title: '0 to 100', desc: "I've spent my career across both startups and hyperscale technology companies. At Klaviyo, I helped scale the core data platform by hundreds of times and witnessed the company's journey to IPO. I later led large-scale distributed systems initiatives at Meta and drove infrastructure strategy at DoorDash. Now I'm back in a startup at Moment, having a lot of fun being a beginner again." },
     { title: 'Backing the Next Generation of Founders', desc: 'Outside of engineering, I stay deeply connected to the startup ecosystem. As an angel investor, I back ambitious founders at the earliest stages and enjoy helping them navigate technology, product, and company building challenges.' },
     { title: 'First-Principles Thinking', desc: 'My journey into technology started with physics. That training shaped how I approach complex problems: start with first principles, validate assumptions with data, and iterate relentlessly toward better solutions. Whether in engineering, investing, or leadership, I believe clear thinking compounds over time.' },
   ],
   roles: [
-    { title: 'Senior Staff Software Engineer', org: 'DoorDash', logo: 'doordash', period: '2026.1 — present', current: true,
-      summary: "I lead the team and own the technical direction for DoorDash's Storage org — the data infrastructure the whole company runs on.",
+    { title: 'Principal Engineer', org: 'Moment', logo: 'moment', period: '2026.12 — present', current: true,
+      summary: 'Rebuilding the infrastructure the world invests on.',
       notes: [
-        'Lead and grow a 40-engineer organization — mentoring and developing staff and senior engineers into the next layer of technical leaders.',
+        'Working on infrastructure at Moment, the AI partner for investment management, serving wealth and asset managers.',
+        'Moved to New York to join, after four and a half years building distributed systems at DoorDash.',
+        'Back in a startup and reunited with a teammate from the early Klaviyo days, having a lot of fun being a beginner again.',
+      ] },
+    { title: 'Senior Staff Software Engineer', org: 'DoorDash', logo: 'doordash', period: '2026.1 — 2026.12',
+      summary: "Led the team and owned the technical direction for DoorDash's Storage org — the data infrastructure the whole company runs on.",
+      notes: [
+        'Led and grew a 40-engineer organization — mentoring and developing staff and senior engineers into the next layer of technical leaders.',
         'Set vision and roadmap for DoorDash’s next-generation storage platform, including Event Bus, Chronos, and self-serve datastore automation.',
-        'Own the online datastore platform every product team builds on — accountable for reliability, performance, and long-term architecture behind millions of orders a day.',
+        'Owned the online datastore platform every product team builds on — accountable for reliability, performance, and long-term architecture behind millions of orders a day.',
       ] },
     { title: 'Staff Software Engineer', org: 'DoorDash', logo: 'doordash', period: '2022.7 — 2025.12',
       summary: "Made DoorDash's core storage faster and cheaper as the business scaled globally.",
@@ -88,27 +95,34 @@ const en: SiteContent = {
 const zh: SiteContent = {
   headline: 'AI Infra｜技术领导者｜天使投资人',
   bioSlides: [
-    { title: '构建关键系统，打造卓越团队', desc: '作为 DoorDash 高级首席工程师，我负责公司核心存储平台的架构演进与技术方向。从分布式数据库到大规模数据平台，我构建和演进的系统每天支撑着数百万用户依赖的核心业务。除了技术本身，我也专注于培养优秀工程师，打造高绩效团队。' },
-    { title: '从 0 到 100', desc: '我的职业经历横跨早期创业公司与全球化科技平台。在 Klaviyo，我参与构建并扩展核心数据平台，支撑系统实现数百倍增长，并见证公司走向 IPO。此后，我在 Meta 负责大规模分布式系统建设，如今在 DoorDash 推动核心存储与平台系统的技术战略。' },
+    { title: '构建关键系统，打造卓越团队', desc: '作为 Moment 首席工程师，我正在重建全球投资所依赖的基础设施。此前，我在 DoorDash 负责核心存储平台的架构演进与技术方向，从分布式数据库到大规模数据平台，支撑着数百万用户每天依赖的核心业务。除了技术本身，我也专注于培养优秀工程师，打造高绩效团队。' },
+    { title: '从 0 到 100', desc: '我的职业经历横跨早期创业公司与全球化科技平台。在 Klaviyo，我参与构建并扩展核心数据平台，支撑系统实现数百倍增长，并见证公司走向 IPO。此后，我在 Meta 负责大规模分布式系统建设，并在 DoorDash 推动核心存储与平台系统的技术战略。如今我加入 Moment，重回创业公司，享受再次成为初学者的乐趣。' },
     { title: '支持下一代创业者', desc: '工程之外，我也长期活跃在创业生态中。作为天使投资人，我支持早期创业者，尤其关注那些有野心、敢于解决真实问题的 founders，并乐于和他们一起讨论技术、产品与公司建设中的关键挑战。' },
     { title: '第一性原理思维', desc: '我的技术之路始于物理学。这段训练塑造了我解决复杂问题的方式：回到第一性原理，用数据验证假设，通过持续迭代寻找更优解。无论是工程、投资还是领导力，我都相信清晰的思考会在长期产生复利。' },
   ],
   roles: [
-    { title: '高级首席工程师（E7）', org: 'DoorDash', logo: 'doordash', period: '2026.1 — 至今', current: true,
-      summary: '我带领 DoorDash Storage 团队，并负责整体技术方向——这是支撑公司核心业务运行的数据系统底座。',
+    { title: '首席工程师', org: 'Moment', logo: 'moment', period: '2026.12 — 至今', current: true,
+      summary: '重建全球投资所依赖的基础设施。',
+      notes: [
+        '在 Moment 负责基础设施相关工作。Moment 是投资管理领域的 AI 合作伙伴，服务于财富与资产管理机构。',
+        '在 DoorDash 深耕分布式系统四年半之后，搬到纽约加入 Moment。',
+        '重回创业公司，与 Klaviyo 早期的老同事再度共事，享受再次成为初学者的乐趣。',
+      ] },
+    { title: '高级主管工程师（E7）', org: 'DoorDash', logo: 'doordash', period: '2026.1 — 2026.12',
+      summary: '带领 DoorDash Storage 团队，并负责整体技术方向——这是支撑公司核心业务运行的数据系统底座。',
       notes: [
         '带领并培养约 40 人的工程团队，指导 Staff 与 Senior 工程师成长为下一批技术领导者。',
         '制定 DoorDash 下一代存储平台的技术愿景与路线图，涵盖 Event Bus、Chronos 与自助化数据库平台。',
         '负责全公司产品团队依赖的在线数据存储平台，为每天数百万订单背后的可靠性、性能与长期架构负责。',
       ] },
-    { title: '首席工程师（E6）', org: 'DoorDash', logo: 'doordash', period: '2022.7 — 2025.12',
+    { title: '主管工程师（E6）', org: 'DoorDash', logo: 'doordash', period: '2022.7 — 2025.12',
       summary: '在 DoorDash 全球化扩张过程中，推动核心存储系统变得更快、更稳定、更高效。',
       notes: [
         '构建并规模化 Event Bus：基于 Kafka 的平台抽象，让业务团队无需直接操作 Kafka 即可发布与消费事件。',
         '构建 Chronos：面向 Cassandra、Kafka、CockroachDB、Redis、Postgres 的存储编排平台，用于安全、可审计、自助化地执行运维与生命周期操作。',
         '推动 Cassandra 平台的大规模性能与成本优化（Cassandra Unleashed），在降低成本的同时提升可靠性。',
       ] },
-    { title: '主管工程师', org: 'Meta', logo: 'meta', period: '2020.8 — 2022.10',
+    { title: '主任工程师', org: 'Meta', logo: 'meta', period: '2020.8 — 2022.10',
       summary: '技术主导 Meta 分布式系统中的数据一致性与完整性平台建设。',
       notes: [
         '构建面向大规模分布式系统的数据不一致检测服务，提升系统正确性与可靠性。',

@@ -4,7 +4,7 @@
   --bg: #faf8f4;
   --bg-translucent: rgba(250, 248, 244, 0.85);
   --fg: #2b2722;
-  --muted: #9c9486;
+  --muted: #766f63;
   --rule: #e6e0d6;
   --accent: #b04a2f;
   --link: #b04a2f;
@@ -123,6 +123,8 @@ details[open] .chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 
 /* Borderless brand logos — theme-aware so dark marks stay visible on dark bg */
+.logo-moment { color: #000; }
+[data-theme="dark"] .logo-moment { color: #fff; }
 .logo-doordash { color: #ff3008; }
 .logo-meta { color: #0467df; }
 .logo-klaviyo { color: #f0604a; }
@@ -177,3 +179,63 @@ details.role[open] .chev { color: var(--accent); }
     opacity: 1;
   }
 }
+
+/* Theme switch: lib/theme.ts reveals the new theme as a circle from the toggle,
+   so the browser's default cross-fade is turned off while it runs. */
+[data-theme-anim]::view-transition-old(root),
+[data-theme-anim]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Wordmark doubles as the terminal button. --loop is the automatic invitation, --hover
+   the pointer; whichever is larger decides how far it is unfolded. The outline hangs
+   outside the text, so the name never shifts. */
+@property --loop { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --hover { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --glint { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --lap { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.wordmark { --loop: 1; font-family: var(--mono); display: inline-flex; align-items: center; position: relative; cursor: pointer; white-space: nowrap; padding: 0.35rem 0; }
+.said-hi .wordmark { --loop: 0; }
+.wordmark:active { --hover: 1; }
+@media (hover: hover) { .wordmark:hover { --hover: 1; } }
+.wordmark .nudge { color: var(--accent); overflow: hidden; max-width: calc(max(var(--loop), var(--hover)) * 8ch); opacity: max(var(--loop), var(--hover)); }
+.wordmark::before, .wordmark::after { content: ''; position: absolute; pointer-events: none; }
+.wordmark::after { inset: 0 -0.65rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule)); border-radius: 8px; opacity: max(var(--loop), var(--hover)); }
+.wordmark::before {
+  inset: -1px calc(-0.65rem - 1px); padding: 2px; border-radius: 9px; opacity: var(--glint);
+  background: conic-gradient(from var(--lap), transparent 0 70%, var(--accent) 92%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: none) { .wordmark { min-height: 44px; margin-block: -0.4rem; } }
+@media (max-width: 359px) { .wordmark .nudge { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark { --loop: 0; transition: --hover 0.45s cubic-bezier(0.22, 1, 0.36, 1); animation: invite 12s ease-in-out 2s infinite; }
+  .said-hi .wordmark { animation: none; }
+  @media (hover: hover) {
+    .wordmark:hover { animation: invite 12s ease-in-out 2s infinite, glint 2.2s ease-in-out 0.2s; }
+    .said-hi .wordmark:hover { animation: glint 2.2s ease-in-out 0.2s; }
+  }
+}
+/* open, a glint laps the outline, close, rest */
+@keyframes invite {
+  0%, 55%, 100% { --loop: 0; }
+  5%, 50% { --loop: 1; }
+  0%, 4% { --lap: 0deg; --glint: 0; }
+  7%, 21% { --glint: 1; }
+  24%, 100% { --lap: 360deg; --glint: 0; }
+}
+@keyframes glint { 0% { --lap: 0deg; --glint: 0; } 12%, 88% { --glint: 1; } 100% { --lap: 360deg; --glint: 0; } }
+
+/* Experience: company logos on one quiet line. */
+.track { list-style: none; margin: 1.5rem 0 0; padding: 0; position: relative; }
+.track::before { content: ''; position: absolute; left: 19px; top: 14px; bottom: 0; width: 2px; background: var(--rule); }
+.track > li { position: relative; display: flex; gap: 0.75rem; padding-bottom: 1.75rem; }
+.track > li:last-child { padding-bottom: 0; }
+/* stop the line at the last logo */
+.track > li:last-child::before { content: ''; position: absolute; z-index: 1; left: 0; top: 14px; bottom: 0; width: 40px; background: var(--bg); }
+.track .node { position: relative; z-index: 2; flex: none; width: 40px; height: 40px; margin: -6px 0; display: grid; place-items: center; background: var(--bg); }
+.track .co { font-size: 1.05rem; font-weight: 700; line-height: 28px; }
+.track .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1rem; }
+.track .when { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.track .when .chev { color: var(--accent); vertical-align: -3px; margin-left: 0.3rem; }
+@media (max-width: 639px) { .track .when { flex-basis: 100%; } }

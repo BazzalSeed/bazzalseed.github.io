@@ -6,6 +6,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Sidebar from '../components/Sidebar.astro';
+import Terminal from '../components/Terminal.astro';
 import { type Locale, DEFAULT_LOCALE, isLocale } from '../i18n/config';
 interface Props { title?: string; description?: string; }
 const { title, description } = Astro.props;
@@ -59,7 +60,7 @@ const lang: Locale = isLocale(Astro.currentLocale ?? '') ? (Astro.currentLocale 
     <div class="mx-auto px-6 max-w-2xl min-[1440px]:max-w-none min-[1440px]:w-fit min-[1440px]:grid min-[1440px]:grid-cols-[200px_672px] min-[1440px]:gap-20">
       <!-- left rail: ultra-wide only -->
       <aside class="hidden min-[1440px]:block">
-        <div class="min-[1440px]:sticky min-[1440px]:top-0 min-[1440px]:max-h-screen min-[1440px]:overflow-y-auto py-12">
+        <div class="min-[1440px]:sticky min-[1440px]:top-0 min-[1440px]:max-h-screen min-[1440px]:overflow-y-auto py-12 px-3 -mx-3">
           <Sidebar />
         </div>
       </aside>
@@ -70,5 +71,6 @@ const lang: Locale = isLocale(Astro.currentLocale ?? '') ? (Astro.currentLocale 
         <Footer />
       </div>
     </div>
+    <Terminal />
   </body>
 </html>

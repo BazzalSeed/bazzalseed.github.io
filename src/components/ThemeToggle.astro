@@ -17,6 +17,7 @@
 </button>
 
 <script>
+  import { setTheme, otherTheme } from '../lib/theme';
   // Guard against double-binding (e.g. dev HMR re-running this script), which
   // would stack duplicate listeners and cancel each click out.
   if (!(window as any).__themeBound) {
@@ -26,8 +27,10 @@
     // or any OS appearance change returns to following macOS. One delegated
     // listener covers every toggle instance (top nav + ultra-wide sidebar).
     document.addEventListener('click', (e) => {
-      if (!(e.target as Element)?.closest('[data-theme-toggle]')) return;
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      const btn = (e.target as Element)?.closest('[data-theme-toggle]');
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      setTheme(otherTheme(), r.left + r.width / 2, r.top + r.height / 2);
     });
     // OS appearance changes always win (and clear any in-memory override).
     const mq = matchMedia('(prefers-color-scheme: dark)');

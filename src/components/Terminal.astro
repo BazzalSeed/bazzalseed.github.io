@@ -1,0 +1,235 @@
+---
+import { getImage } from 'astro:assets';
+import profile from '../assets/profile.png';
+import { getCollection } from 'astro:content';
+import { sortEntries } from '../lib/writing';
+import { SITE, SOCIALS } from '../lib/site';
+import { getContent } from '../i18n/content';
+import { TERM } from '../i18n/terminal';
+import { type Locale, DEFAULT_LOCALE, isLocale } from '../i18n/config';
+// Drop-down terminal, opened by the wordmark (data-term-open) or the backtick key.
+const lang: Locale = isLocale(Astro.currentLocale ?? '') ? (Astro.currentLocale as Locale) : DEFAULT_LOCALE;
+const s = TERM[lang];
+const { roles, headline, education } = getContent(lang);
+const info = {
+  s, roles, headline, home: lang === 'zh' ? '/zh' : '/',
+  ls: {
+    education: education.map((e) => `${e.period}  ${e.school}, ${e.degree}`),
+    writing: sortEntries(await getCollection('writing')).map((e) => `${e.data.date.getFullYear()}  ${e.data.title}`),
+    podcast: [s.podcast],
+    contact: SOCIALS.map((x) => `${x.label.padEnd(10)}${x.href.replace(/^mailto:|^https:\/\/(www\.)?/, '').split('?')[0]}`),
+  },
+};
+const face = await getImage({ src: profile, width: 256, height: 256 });
+const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme', 'open podcast', 'sudo hire seed'];
+---
+<dialog class="drawer" data-drawer aria-label={s.label}>
+<div class="term mx-auto max-w-2xl px-6 pb-4" data-term data-face={face.src} data-info={JSON.stringify(info)}>
+  <div class="bar"><span>~/{SITE.wordmark}</span><button type="button" class="shut" data-shut>{s.close}</button></div>
+  <div class="term-out" data-out role="log" tabindex="-1"></div>
+  <form>
+    <span class="ps" aria-hidden="true">$</span>
+    <span class="field">
+      <span class="ghost" data-ghost aria-hidden="true"></span>
+      <input aria-label={s.input} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+    </span>
+  </form>
+  <div class="chips">{chips.map((c) => <button type="button" data-cmd={c}>{c}</button>)}</div>
+</div>
+</dialog>
+
+<style is:global>
+  .drawer { position: fixed; inset: 0 0 auto 0; width: 100%; max-width: none; max-height: var(--visible, 100dvh); margin: 0; padding: 0; border: 0; border-bottom: 2px solid var(--accent); background: var(--bg); color: var(--fg); }
+  .drawer::backdrop { background: rgb(0 0 0 / 0.35); }
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer[open] { animation: drop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes drop { from { transform: translateY(-100%); } }
+  }
+  .drawer .bar { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .drawer .shut { color: var(--muted); font-size: 0.75rem; cursor: pointer; min-height: 44px; padding: 0 0.75rem; margin-right: -0.75rem; }
+  .drawer .shut:hover { color: var(--accent); }
+  /* --visible is the height left above an on-screen keyboard; output gives way first. */
+  .term { font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; display: flex; flex-direction: column; max-height: calc(var(--visible, 100dvh) - 2px); }
+  .term > * { flex: none; }
+  .term > .term-out { flex: 0 1 auto; min-height: 0; max-height: 24rem; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+  .term .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term .in { color: var(--muted); margin-top: 0.75rem; }
+  .term .in:first-child { margin-top: 0; }
+  .term .in::before, .term .ps { content: '$ '; color: var(--accent); }
+  .term .hang { padding-left: 2ch; text-indent: -2ch; }
+  .term .hi { color: var(--accent); }
+  .term form { display: flex; gap: 1ch; align-items: center; margin-top: 0.5rem; }
+  .term .field { position: relative; flex: 1; min-width: 0; font-size: 1rem; border-bottom: 1px solid var(--rule); }
+  .term .field:focus-within { border-color: var(--accent); }
+  .term input { width: 100%; background: none; border: 0; outline: 0; padding: 0.4rem 0; font: inherit; color: var(--fg); caret-color: var(--accent); position: relative; }
+  .term .ghost { position: absolute; left: 0; top: 0.4rem; white-space: pre; color: var(--muted); pointer-events: none; }
+  .term .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+  .term .chips button { border: 1px solid var(--rule); border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; font-size: 0.78rem; }
+  @media (hover: none) {
+    .term .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1.5rem; padding-inline: 1.5rem; scrollbar-width: none; }
+    .term .chips button { flex: none; min-height: 44px; padding-inline: 0.85rem; }
+    html:has(.drawer[open]) { overflow: hidden; }
+  }
+  .term .chips button:hover { border-color: var(--accent); color: var(--accent); }
+  .term .fetch { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; margin-top: 0.5rem; }
+  .term .fetch pre { margin: 0; font-size: 6px; line-height: 1; color: var(--accent); font-weight: 700; }
+</style>
+
+<script>
+  import { setTheme, otherTheme } from '../lib/theme';
+  import type { Role } from '../i18n/content';
+  import type { TermStrings } from '../i18n/terminal';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const SECTIONS: Record<string, string> = { experience: 'work', education: 'education', writing: 'writing', podcast: 'podcast', contact: 'contact' };
+
+  // Portrait → characters: cropped to the face, lit areas get dense glyphs so the
+  // dark background drops out in both themes.
+  async function portrait(src: string) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const w = 66, h = 40, c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d')!;
+    const u = img.naturalWidth;
+    g.drawImage(img, u * 0.17, 0, u * 0.66, u * 0.66, 0, 0, w, h);
+    const px = g.getImageData(0, 0, w, h).data, ramp = ' .:-=+*#%@';
+    let s = '';
+    for (let i = 0; i < w * h; i++) {
+      const l = Math.min(1, Math.max(0, ((px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) / 255 - 0.2) * 2.1));
+      s += ramp[Math.round(l * 9)] + ((i + 1) % w ? '' : '\n');
+    }
+    return s;
+  }
+
+  const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
+  if (drawer) {
+    const term = drawer.querySelector<HTMLElement>('[data-term]')!;
+    const { s, roles, headline, home, ls } = JSON.parse(term.dataset.info!) as
+      { s: TermStrings; roles: Role[]; headline: string; home: string; ls: Record<string, string[]> };
+    const out = term.querySelector<HTMLElement>('[data-out]')!;
+    const input = term.querySelector('input')!;
+    const ghost = term.querySelector<HTMLElement>('[data-ghost]')!;
+    const orgs = [...new Set(roles.map((r) => r.logo))];
+    const known = ['help', 'whoami', 'neofetch', 'ls', ...Object.keys(SECTIONS).map((x) => `ls ${x}`), ...orgs.map((o) => `cat ${o}`), 'tail -f career.log',
+      ...Object.keys(SECTIONS).map((s) => `open ${s}`), 'theme', 'theme light', 'theme dark', 'cd ~', 'history', 'clear', 'exit'];
+    const past: string[] = [];
+    let at = 0;
+    let job = 0; // bumping this cancels whatever is streaming
+
+    const print = (text: string, cls = '') => {
+      const d = document.createElement('div');
+      d.className = `line ${cls}`;
+      d.textContent = text;
+      out.append(d);
+      out.scrollTop = out.scrollHeight;
+      return d;
+    };
+    const hint = () => {
+      const v = input.value;
+      const m = v && known.find((k) => k.startsWith(v.toLowerCase()) && k !== v.toLowerCase());
+      ghost.textContent = v ? (m ? v + m.slice(v.length) : '') : s.placeholder;
+    };
+
+    const run = async (raw: string) => {
+      const text = raw.trim(), cmd = text.toLowerCase().replace(/\s+/g, ' ');
+      if (!cmd) return;
+      const mine = ++job;
+      past.push(text); at = past.length;
+      if (cmd === 'clear') { out.replaceChildren(); return; }
+      print(text, 'in');
+      const [a, b] = cmd.split(' ');
+      if (cmd === 'help') {
+        s.help.forEach(([c, d]) => print(`${c.padEnd(20)}${d}`, 'hang'));
+        print(s.helpTail);
+      } else if (['explore', '逛逛', 'hi', 'hello', 'hey', '你好'].includes(cmd)) print(s.hi);
+      else if (cmd === 'whoami') print(headline);
+      else if (cmd === 'neofetch' || cmd === 'selfie') {
+        const art = await portrait(term.dataset.face!).catch(() => '');
+        if (mine !== job) return;
+        const box = document.createElement('div'), pre = document.createElement('pre'), facts = document.createElement('div');
+        box.className = 'fetch'; pre.textContent = art; pre.setAttribute('aria-hidden', 'true');
+        const now = roles[0], first = roles[roles.length - 1];
+        facts.className = 'line';
+        const f = s.facts;
+        facts.textContent = [[f.role, now.title], [f.host, now.org], [f.uptime, `${s.since} ${first.period.split('.')[0]}`], [f.kernel, s.kernel], [f.shell, s.shell], [f.theme, document.documentElement.dataset.theme]]
+          .map(([k, v]) => `${k!.padEnd(8)}${v}`).join('\n');
+        box.append(pre, facts); out.append(box); out.scrollTop = out.scrollHeight;
+      } else if (cmd === 'ls') print(Object.keys(SECTIONS).join('  '));
+      else if (cmd === 'ls experience') roles.forEach((r) => print(`${r.period.padEnd(19)}${r.title}, ${r.org}`, 'hang'));
+      else if (a === 'ls' && ls[b]) ls[b].forEach((l) => print(l, 'hang'));
+      else if (a === 'ls') print(`ls: ${b}: ${s.noSection} ${Object.keys(SECTIONS).join(', ')}`);
+      else if (a === 'cat' && orgs.includes(b)) {
+        roles.filter((r) => r.logo === b).forEach((r) => {
+          print(`${r.title}, ${r.period}`, 'hi');
+          print(r.summary);
+          r.notes.forEach((n) => print(`- ${n}`, 'hang'));
+        });
+      } else if (a === 'cat') print(`cat: ${b ?? '?'}: ${s.noCompany} ${orgs.join(', ')}`);
+      else if (a === 'tail') {
+        for (const r of [...roles].reverse()) {
+          if (mine !== job) return;
+          print(`[${r.period.split(' — ')[0].padEnd(7)}] ${r.org}: ${r.title}`, 'hang');
+          await wait(420);
+        }
+        if (mine === job) print(s.waiting, 'hi');
+      } else if (cmd === 'cd ~' || cmd === 'cd') {
+        drawer.close();
+        if (location.pathname === home) scrollTo({ top: 0 }); else location.href = home;
+      } else if ((a === 'open' || a === 'cd') && SECTIONS[b]) {
+        print(`${s.opening} ${b}…`);
+        await wait(350);
+        drawer.close();
+        location.href = `${home}#${SECTIONS[b]}`;
+      } else if (a === 'theme' && (!b || b === 'light' || b === 'dark')) {
+        const r = input.getBoundingClientRect();
+        setTheme((b as 'light' | 'dark') ?? otherTheme(), r.left, r.top + r.height / 2);
+        print(s.done);
+      } else if (cmd === 'history') past.forEach((p, i) => print(`${String(i + 1).padStart(3)}  ${p}`));
+      else if (cmd === 'sudo hire seed') print(s.hire);
+      else if (a === 'sudo') print(s.sudo);
+      else if (a === 'rm') print(s.rm);
+      else if (a === 'vim' || a === 'emacs') print(s.editor);
+      else if (cmd === 'exit') drawer.close();
+      else print(`${s.notFound} ${a}. ${s.notFoundTail}`);
+    };
+
+    input.addEventListener('input', hint);
+    input.addEventListener('keydown', (e) => {
+      const g = ghost.textContent ?? '';
+      const end = input.selectionStart === input.value.length;
+      // Only take Tab when there is something to complete, so keyboard users can still leave.
+      if (input.value && g && ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowRight' && end))) { e.preventDefault(); input.value = g; hint(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+        input.value = past[at] ?? ''; hint();
+      } else if (e.ctrlKey && e.key === 'c' && input.selectionStart === input.selectionEnd) { job++; print('^C'); input.value = ''; hint(); }
+    });
+    term.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; hint(); run(v); });
+    term.querySelectorAll<HTMLElement>('[data-cmd]').forEach((c) => c.addEventListener('click', () => run(c.dataset.cmd!)));
+    hint();
+
+    const open = () => {
+      drawer.showModal();
+      document.documentElement.classList.add('said-hi'); // the wordmark can stop inviting
+      // On touch, focusing would raise the keyboard over the output.
+      if (matchMedia('(hover: hover)').matches) input.focus(); else out.focus();
+      if (!past.length) run('hi'); // answers the button's "say hi"
+    };
+    term.querySelector('[data-shut]')!.addEventListener('click', () => drawer.close());
+    drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
+    drawer.addEventListener('close', () => { job++; });
+    document.querySelectorAll('[data-term-open]').forEach((el) => el.addEventListener('click', open));
+    const fit = () => drawer.style.setProperty('--visible', `${window.visualViewport!.height}px`);
+    if (window.visualViewport) { fit(); visualViewport!.addEventListener('resize', () => { fit(); out.scrollTop = out.scrollHeight; }); }
+    document.addEventListener('keydown', (e) => {
+      // e.code too: Chinese input methods report the same key as "·".
+      if ((e.key !== '`' && e.code !== 'Backquote') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (drawer.open) { e.preventDefault(); drawer.close(); return; }
+      if ((e.target as Element).closest('input, textarea')) return;
+      e.preventDefault(); open();
+    });
+  }
+</script>

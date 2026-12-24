@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../lib/site';
+import Wordmark from './Wordmark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import LanguageToggle from './LanguageToggle.astro';
 import { t } from '../i18n/ui';
@@ -14,7 +14,7 @@ const NAV = [
 ];
 ---
 <nav class="flex items-center justify-between py-4 font-[family-name:var(--mono)] text-sm">
-  <a href={home} class="lnk shrink-0">~/{SITE.wordmark}<span class="term-cursor" aria-hidden="true">▮</span></a>
+  <Wordmark class="shrink-0" />
 
   <div class="flex items-center gap-5">
     <!-- desktop links -->

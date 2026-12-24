@@ -7,6 +7,12 @@ import { t } from '../i18n/ui';
 import { type Locale, DEFAULT_LOCALE, isLocale } from '../i18n/config';
 const lang: Locale = isLocale(Astro.currentLocale ?? '') ? (Astro.currentLocale as Locale) : DEFAULT_LOCALE;
 const { roles, education } = getContent(lang);
+// Consecutive roles at one company sit under a single logo.
+const companies = roles.reduce<(typeof roles)[]>((acc, r) => {
+  const last = acc[acc.length - 1];
+  if (last?.[0].org === r.org) last.push(r); else acc.push([r]);
+  return acc;
+}, []);
 ---
 <div>
   <div class="flex items-center gap-2 mb-3">
@@ -16,36 +22,41 @@ const { roles, education } = getContent(lang);
     </button>
     <span class="ra-hint font-[family-name:var(--mono)] text-[0.68rem]" style="color: var(--muted); opacity: 0.7">{t(lang, 'roles.hint')}</span>
   </div>
-  {roles.map((r) => (
-    <details class="role">
-      <summary class="cursor-pointer py-4 select-none">
-        <div class="flex items-center gap-3">
-          <CompanyLogo company={r.logo} />
-          <span class="flex-1 min-w-0">
-            <span class="role-title text-base font-semibold">{r.title}</span>
-            <span class="text-sm" style="color: var(--muted)"> · {r.org}</span>
-          </span>
-          <span class="font-[family-name:var(--mono)] text-xs whitespace-nowrap" style="color: var(--muted)">
-            {r.current
-              ? (<>{r.period.split(' — ')[0]} — <span style="color: var(--accent)">{r.period.split(' — ')[1]}</span></>)
-              : r.period}
-          </span>
-          <svg class="chev ml-1 shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-        </div>
-        <p class="text-[0.95rem] leading-relaxed mt-2 pl-[52px]" style="color: var(--fg)">{r.summary}</p>
-      </summary>
-      <div class="pb-5 pl-[52px]">
-        <ul class="list-none p-0 m-0 space-y-1.5">
-          {r.notes.map((n) => (
-            <li class="text-sm leading-relaxed flex gap-2" style="color: var(--fg)">
-              <span aria-hidden="true" style="color: var(--accent)">–</span><span>{n}</span>
-            </li>
+  <ol class="track">
+    {companies.map((group) => (
+      <li>
+        <span class="node"><CompanyLogo company={group[0].logo} /></span>
+        <div class="flex-1 min-w-0">
+          <h3 class="co">{group[0].org}</h3>
+          {group.map((r) => (
+              <details class="role">
+                <summary class="py-2 cursor-pointer select-none">
+                  <div class="top">
+                    <span class="role-title font-semibold">{r.title}</span>
+                    <span class="when">
+                      {r.current
+                        ? (<>{r.period.split(' — ')[0]} — <span style="color: var(--accent)">{r.period.split(' — ')[1]}</span></>)
+                        : r.period}
+                      <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </span>
+                  </div>
+                  <p class="text-[0.95rem] leading-relaxed mt-1" style="color: var(--fg)">{r.summary}</p>
+                </summary>
+                <ul class="list-none p-0 m-0 pb-3 space-y-1.5">
+                  {r.notes.map((n) => (
+                    <li class="text-sm leading-relaxed flex gap-2" style="color: var(--fg)">
+                      <span aria-hidden="true" style="color: var(--accent)">–</span><span>{n}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
           ))}
-        </ul>
-      </div>
-    </details>
-  ))}
+        </div>
+      </li>
+    ))}
+  </ol>
 
+  <div id="education" class="scroll-mt-16"></div>
   <SectionLabel name="education" title={t(lang, 'section.education')} class="mt-12 mb-4" />
   <div class="flex items-center gap-2 mb-3">
     <button type="button" data-edu-toggle aria-expanded="false"

@@ -1,0 +1,14 @@
+---
+import { SITE } from '../lib/site';
+import { TERM } from '../i18n/terminal';
+import { type Locale, DEFAULT_LOCALE, isLocale } from '../i18n/config';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const lang: Locale = isLocale(Astro.currentLocale ?? '') ? (Astro.currentLocale as Locale) : DEFAULT_LOCALE;
+---
+<!-- The site's prompt: opens the drop-down terminal (Terminal.astro). Folds in and
+     out of an outlined invitation (CSS). Once clicked (.said-hi) only hover or press opens it.
+     The empty ontouchstart is what makes iOS Safari apply :active on press. -->
+<button type="button" ontouchstart="" data-term-open aria-label={TERM[lang].open} aria-haspopup="dialog" title={TERM[lang].open} class:list={['wordmark', cls]}>
+  <span>~/{SITE.wordmark}</span><span class="nudge" aria-hidden="true"><span>&nbsp;{TERM[lang].nudge}</span></span><span class="term-cursor" aria-hidden="true">▮</span>
+</button>

@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../lib/site';
+import Wordmark from './Wordmark.astro';
 import { Image } from 'astro:assets';
 import profile from '../assets/profile.png';
 import ThemeToggle from './ThemeToggle.astro';
@@ -21,9 +21,7 @@ const NAV = [
     <Image src={profile} alt="Seed Zeng" width={144} height={144}
       class="w-16 h-16 rounded-full object-cover border border-[color:var(--rule)]" />
   </a>
-  <a href={home} class="lnk font-[family-name:var(--mono)] text-base font-bold w-fit">
-    ~/{SITE.wordmark}<span class="term-cursor" aria-hidden="true">▮</span>
-  </a>
+  <Wordmark class="text-base font-bold w-fit" />
   <nav class="flex flex-col gap-2.5 font-[family-name:var(--sans)] font-medium text-sm">
     {NAV.map((item) => (
       <a href={item.href} class="lnk w-fit">{item.label}</a>

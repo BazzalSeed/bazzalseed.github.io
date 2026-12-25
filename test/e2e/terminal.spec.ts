@@ -51,3 +51,21 @@ test('backtick typed in the contact form stays in the form', async ({ page }) =>
   await expect(page.locator('[data-drawer]')).toBeHidden();
   await expect(msg).toHaveValue('`');
 });
+
+test('replies stream in; a new command finishes the old reply', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('`');
+  const out = page.locator('[data-out]');
+  await expect(out.locator('.live')).toHaveCount(1);
+  await expect(out).not.toContainText('look around.');
+  await page.locator('[data-cmd="help"]').click();
+  await expect(out.locator('.line').nth(1)).toContainText('look around.');
+  await expect(out).toContainText('Some commands aren’t listed.');
+  await expect(out.locator('.live')).toHaveCount(0);
+  const input = page.locator('[data-drawer] input');
+  await input.fill('cat doordash');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+c');
+  await expect(out.locator('.line').last()).toHaveText('^C');
+  await expect(out.locator('.live')).toHaveCount(0);
+});

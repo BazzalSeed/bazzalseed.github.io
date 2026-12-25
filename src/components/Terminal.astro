@@ -58,6 +58,7 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
   .term .in::before, .term .ps { content: '$ '; color: var(--accent); }
   .term .hang { padding-left: 2ch; text-indent: -2ch; }
   .term .hi { color: var(--accent); }
+  .term .live::after { content: '▮'; color: var(--accent); }
   .term form { display: flex; gap: 1ch; align-items: center; margin-top: 0.5rem; }
   .term .field { position: relative; flex: 1; min-width: 0; font-size: 1rem; border-bottom: 1px solid var(--rule); }
   .term .field:focus-within { border-color: var(--accent); }
@@ -118,13 +119,44 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
     let at = 0;
     let job = 0; // bumping this cancels whatever is streaming
 
-    const print = (text: string, cls = '') => {
+    const line = (text: string, cls = '') => {
       const d = document.createElement('div');
       d.className = `line ${cls}`;
       d.textContent = text;
       out.append(d);
       out.scrollTop = out.scrollHeight;
       return d;
+    };
+    // Replies arrive a word at a time after a beat (Chinese: two characters). Long ones speed up.
+    let queue: { el: HTMLElement; rest: string[] }[] = [];
+    let pumping: Promise<void> | null = null;
+    const pump = async () => {
+      out.ariaBusy = 'true'; // screen readers get the finished text, not each word
+      queue[0].el.classList.add('live');
+      await wait(300);
+      while (queue.length) {
+        const { el, rest } = queue[0];
+        const left = queue.reduce((n, q) => n + q.rest.length, 0);
+        const follow = out.scrollHeight - out.scrollTop - out.clientHeight < 40; // unless they scrolled up
+        el.classList.add('live');
+        el.textContent += rest.splice(0, Math.ceil(left / 30)).join('');
+        if (!rest.length) { el.classList.remove('live'); queue.shift(); }
+        if (follow) out.scrollTop = out.scrollHeight;
+        await wait(28);
+      }
+      out.ariaBusy = 'false';
+      pumping = null;
+    };
+    const stream = (el: HTMLElement, text: string) => {
+      if (reduce) { el.textContent = text; out.scrollTop = out.scrollHeight; return Promise.resolve(); }
+      queue.push({ el, rest: text.match(/\s*(?:[\u3000-\u9fff\uff00-\uffef]{1,2}|[^\s\u3000-\u9fff\uff00-\uffef]+)/g) ?? [] });
+      return (pumping ??= pump());
+    };
+    const print = (text: string, cls = '') => stream(line('', cls), text);
+    // Ends the current reply: finished at once, or cut off where it is.
+    const settle = (finish = true) => {
+      queue.forEach(({ el, rest }) => { el.classList.remove('live'); if (finish) el.textContent += rest.join(''); });
+      queue = [];
     };
     const hint = () => {
       const v = input.value;
@@ -136,9 +168,10 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
       const text = raw.trim(), cmd = text.toLowerCase().replace(/\s+/g, ' ');
       if (!cmd) return;
       const mine = ++job;
+      settle();
       past.push(text); at = past.length;
       if (cmd === 'clear') { out.replaceChildren(); return; }
-      print(text, 'in');
+      line(text, 'in');
       const [a, b] = cmd.split(' ');
       if (cmd === 'help') {
         s.help.forEach(([c, d]) => print(`${c.padEnd(20)}${d}`, 'hang'));
@@ -153,9 +186,13 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
         const now = roles[0], first = roles[roles.length - 1];
         facts.className = 'line';
         const f = s.facts;
-        facts.textContent = [[f.role, now.title], [f.host, now.org], [f.uptime, `${s.since} ${first.period.split('.')[0]}`], [f.kernel, s.kernel], [f.shell, s.shell], [f.theme, document.documentElement.dataset.theme]]
+        const about = facts.textContent = [[f.role, now.title], [f.host, now.org], [f.uptime, `${s.since} ${first.period.split('.')[0]}`], [f.kernel, s.kernel], [f.shell, s.shell], [f.theme, document.documentElement.dataset.theme]]
           .map(([k, v]) => `${k!.padEnd(8)}${v}`).join('\n');
         box.append(pre, facts); out.append(box); out.scrollTop = out.scrollHeight;
+        const { width, height } = facts.getBoundingClientRect(); // hold its place while it fills in
+        facts.style.minWidth = `${width}px`; facts.style.minHeight = `${height}px`;
+        facts.textContent = '';
+        stream(facts, about);
       } else if (cmd === 'ls') print(Object.keys(SECTIONS).join('  '));
       else if (cmd === 'ls experience') roles.forEach((r) => print(`${r.period.padEnd(19)}${r.title}, ${r.org}`, 'hang'));
       else if (a === 'ls' && ls[b]) ls[b].forEach((l) => print(l, 'hang'));
@@ -170,16 +207,16 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
       else if (a === 'tail') {
         for (const r of [...roles].reverse()) {
           if (mine !== job) return;
-          print(`[${r.period.split(' — ')[0].padEnd(7)}] ${r.org}: ${r.title}`, 'hang');
-          await wait(420);
+          await print(`[${r.period.split(' — ')[0].padEnd(7)}] ${r.org}: ${r.title}`, 'hang');
         }
         if (mine === job) print(s.waiting, 'hi');
       } else if (cmd === 'cd ~' || cmd === 'cd') {
         drawer.close();
         if (location.pathname === home) scrollTo({ top: 0 }); else location.href = home;
       } else if ((a === 'open' || a === 'cd') && SECTIONS[b]) {
-        print(`${s.opening} ${b}…`);
-        await wait(350);
+        await print(`${s.opening} ${b}…`);
+        await wait(200);
+        if (mine !== job) return;
         drawer.close();
         location.href = `${home}#${SECTIONS[b]}`;
       } else if (a === 'theme' && (!b || b === 'light' || b === 'dark')) {
@@ -205,7 +242,7 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
         e.preventDefault();
         at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
         input.value = past[at] ?? ''; hint();
-      } else if (e.ctrlKey && e.key === 'c' && input.selectionStart === input.selectionEnd) { job++; print('^C'); input.value = ''; hint(); }
+      } else if (e.ctrlKey && e.key === 'c' && input.selectionStart === input.selectionEnd) { job++; settle(false); line('^C'); input.value = ''; hint(); }
     });
     term.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; hint(); run(v); });
     term.querySelectorAll<HTMLElement>('[data-cmd]').forEach((c) => c.addEventListener('click', () => run(c.dataset.cmd!)));
@@ -216,11 +253,11 @@ const chips = ['help', 'neofetch', 'cat doordash', 'tail -f career.log', 'theme'
       document.documentElement.classList.add('said-hi'); // the wordmark can stop inviting
       // On touch, focusing would raise the keyboard over the output.
       if (matchMedia('(hover: hover)').matches) input.focus(); else out.focus();
-      if (!past.length) run('hi'); // answers the button's "say hi"
+      if (!past.length) run('hi');
     };
     term.querySelector('[data-shut]')!.addEventListener('click', () => drawer.close());
     drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
-    drawer.addEventListener('close', () => { job++; });
+    drawer.addEventListener('close', () => { job++; settle(); });
     document.querySelectorAll('[data-term-open]').forEach((el) => el.addEventListener('click', open));
     const fit = () => drawer.style.setProperty('--visible', `${window.visualViewport!.height}px`);
     if (window.visualViewport) { fit(); visualViewport!.addEventListener('resize', () => { fit(); out.scrollTop = out.scrollHeight; }); }

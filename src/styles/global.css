@@ -196,7 +196,7 @@ details.role[open] .chev { color: var(--accent); }
 .said-hi .wordmark { --loop: 0; }
 .wordmark:active { --hover: 1; }
 @media (hover: hover) { .wordmark:hover { --hover: 1; } }
-.wordmark .nudge { color: var(--accent); overflow: hidden; max-width: calc(max(var(--loop), var(--hover)) * 8ch); opacity: max(var(--loop), var(--hover)); }
+.wordmark .nudge { color: var(--accent); overflow: hidden; max-width: calc(max(var(--loop), var(--hover)) * 9ch); opacity: max(var(--loop), var(--hover)); }
 .wordmark::before, .wordmark::after { content: ''; position: absolute; pointer-events: none; }
 .wordmark::after { inset: 0 -0.65rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule)); border-radius: 8px; opacity: max(var(--loop), var(--hover)); }
 .wordmark::before {

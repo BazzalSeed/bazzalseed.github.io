@@ -3,7 +3,7 @@ import type { Locale } from './config';
 // Output strings for the drop-down terminal. Commands themselves stay English.
 const en = {
   label: 'Terminal', close: 'close', input: 'Terminal command', placeholder: 'type help',
-  open: 'Open terminal', nudge: 'say hi',
+  open: 'Open terminal', nudge: '>_ open',
   hi: 'Hi, I’m Seed. Thanks for stopping by.\nTap a command below, or type help to look around.',
   help: [
     ['whoami', 'the short version'], ['neofetch', 'the portrait version'], ['ls <section>', 'list what is in it'],
@@ -25,7 +25,7 @@ const en = {
 export type TermStrings = typeof en;
 const zh: TermStrings = {
   label: '终端', close: '关闭', input: '终端命令', placeholder: '输入 help',
-  open: '打开终端', nudge: '打个招呼',
+  open: '打开终端', nudge: '>_ 打开',
   hi: '你好，我是 Seed，欢迎来逛逛。\n点下面的命令，或输入 help 看看能做什么。',
   help: [
     ['whoami', '一句话介绍'], ['neofetch', '带头像的介绍'], ['ls <section>', '列出该部分内容'],
